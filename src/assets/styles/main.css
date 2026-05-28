@@ -136,6 +136,27 @@ button:disabled,
   background: var(--color-primary-hover);
 }
 
+.mobile-menu-backdrop {
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(80%);
+  backdrop-filter: blur(16px) saturate(80%);
+}
+
+.mobile-menu-open main,
+.mobile-menu-open footer {
+  filter: blur(8px);
+  pointer-events: none;
+  user-select: none;
+  transition: filter 180ms ease;
+}
+
+.mobile-menu-open,
+.mobile-menu-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
