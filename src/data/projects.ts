@@ -107,33 +107,37 @@ export const projects: Project[] = [
     ],
     images: [
       {
+        src: '/projects/architecture-portfolio/public-interface.png',
         alt: {
           'pt-BR': 'Página pública do portfolio de arquitetura',
           en: 'Architecture portfolio public page',
         },
         caption: {
-          'pt-BR': 'Interface pública para apresentação dos projetos de arquitetura.',
-          en: 'Public interface for presenting architecture projects.',
+          'pt-BR': 'Tela administrativa para organizar e personalizar o conteúdo do portfolio.',
+          en: 'Admin screen for organizing and customizing the portfolio content.',
         },
       },
       {
+        src: '/projects/architecture-portfolio/admin-content.png',
         alt: {
           'pt-BR': 'Painel administrativo do portfolio de arquitetura',
           en: 'Architecture portfolio admin panel',
         },
         caption: {
-          'pt-BR': 'Painel administrativo para gestão de conteúdo e layout.',
-          en: 'Admin panel for content and layout management.',
+          'pt-BR':
+            'Tela de personalização visual com paleta de cores, tipografia e opções de layout.',
+          en: 'Visual customization screen with color palette, typography and layout options.',
         },
       },
       {
+        src: '/projects/architecture-portfolio/messages.png',
         alt: {
           'pt-BR': 'Sistema de mensagens do portfolio de arquitetura',
           en: 'Architecture portfolio messaging system',
         },
         caption: {
-          'pt-BR': 'Área de mensagens para contatos recebidos pelo site.',
-          en: 'Messaging area for contacts received through the website.',
+          'pt-BR': 'Dashboard administrativo para acompanhamento de acessos do portfolio.',
+          en: 'Admin dashboard for tracking portfolio access metrics.',
         },
       },
     ],
