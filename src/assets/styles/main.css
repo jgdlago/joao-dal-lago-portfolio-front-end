@@ -157,6 +157,12 @@ button:disabled,
   touch-action: none;
 }
 
+.project-image-open,
+.project-image-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

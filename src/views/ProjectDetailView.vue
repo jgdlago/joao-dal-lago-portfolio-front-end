@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ArrowLeft, ExternalLink, ImageIcon } from 'lucide-vue-next'
-import { computed } from 'vue'
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, ImageIcon, X } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
@@ -10,12 +10,80 @@ import TechBadge from '@/components/atoms/TechBadge.vue'
 import MainLayout from '@/components/templates/MainLayout.vue'
 import { useLocale } from '@/composables/useLocale'
 import { projects } from '@/data/projects'
+import type { ProjectImage } from '@/types/portfolio'
 
 const route = useRoute()
 const { t } = useI18n()
 const { text } = useLocale()
 
 const project = computed(() => projects.find((item) => item.slug === route.params.slug))
+const selectedImageIndex = ref<number | null>(null)
+const viewableImages = computed(() => project.value?.images.filter((image) => image.src) ?? [])
+const selectedImage = computed(() => {
+  if (selectedImageIndex.value === null) {
+    return undefined
+  }
+
+  return viewableImages.value[selectedImageIndex.value]
+})
+
+function openImage(image: ProjectImage) {
+  const index = viewableImages.value.findIndex((item) => item.src === image.src)
+
+  if (index >= 0) {
+    selectedImageIndex.value = index
+  }
+}
+
+function closeImage() {
+  selectedImageIndex.value = null
+}
+
+function showPreviousImage() {
+  if (selectedImageIndex.value === null || viewableImages.value.length === 0) {
+    return
+  }
+
+  selectedImageIndex.value =
+    (selectedImageIndex.value - 1 + viewableImages.value.length) % viewableImages.value.length
+}
+
+function showNextImage() {
+  if (selectedImageIndex.value === null || viewableImages.value.length === 0) {
+    return
+  }
+
+  selectedImageIndex.value = (selectedImageIndex.value + 1) % viewableImages.value.length
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (!selectedImage.value) {
+    return
+  }
+
+  if (event.key === 'Escape') {
+    closeImage()
+  }
+
+  if (event.key === 'ArrowLeft') {
+    showPreviousImage()
+  }
+
+  if (event.key === 'ArrowRight') {
+    showNextImage()
+  }
+}
+
+watch(selectedImage, (image) => {
+  document.documentElement.classList.toggle('project-image-open', Boolean(image))
+})
+
+window.addEventListener('keydown', handleKeydown)
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  document.documentElement.classList.remove('project-image-open')
+})
 </script>
 
 <template>
@@ -90,18 +158,25 @@ const project = computed(() => projects.find((item) => item.slug === route.param
             :key="text(image.caption)"
             class="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
           >
-            <div
-              class="flex aspect-[16/10] items-center justify-center bg-[var(--color-surface-soft)]"
+            <button
+              v-if="image.src"
+              class="group flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-[var(--color-surface-soft)]"
+              type="button"
+              :aria-label="`${t('project.openImage')}: ${text(image.caption)}`"
+              @click="openImage(image)"
             >
               <img
-                v-if="image.src"
-                class="size-full object-cover"
+                class="size-full object-cover transition duration-300 group-hover:scale-[1.02]"
                 :src="image.src"
                 :alt="text(image.alt)"
                 loading="lazy"
               />
+            </button>
+            <div
+              v-else
+              class="flex aspect-[16/10] items-center justify-center bg-[var(--color-surface-soft)]"
+            >
               <div
-                v-else
                 class="flex flex-col items-center gap-3 text-sm font-semibold text-[var(--color-text-muted)]"
                 role="img"
                 :aria-label="text(image.alt)"
@@ -118,7 +193,78 @@ const project = computed(() => projects.find((item) => item.slug === route.param
       </div>
     </section>
 
-    <section v-else class="container-shell py-32">
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="selectedImage"
+          class="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="text(selectedImage.alt)"
+        >
+          <button
+            class="absolute inset-0"
+            type="button"
+            :aria-label="t('project.closeImage')"
+            @click="closeImage"
+          />
+
+          <div class="relative z-10 flex max-h-full w-full max-w-6xl flex-col gap-4">
+            <div class="flex items-center justify-between gap-4 text-white">
+              <p class="text-sm font-semibold">
+                {{ text(selectedImage.caption) }}
+              </p>
+              <button
+                class="inline-flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                type="button"
+                :aria-label="t('project.closeImage')"
+                @click="closeImage"
+              >
+                <X class="size-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div
+              class="relative overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl"
+            >
+              <img
+                class="max-h-[78vh] w-full object-contain"
+                :src="selectedImage.src"
+                :alt="text(selectedImage.alt)"
+              />
+
+              <button
+                v-if="viewableImages.length > 1"
+                class="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white transition hover:bg-black/70"
+                type="button"
+                :aria-label="t('project.previousImage')"
+                @click="showPreviousImage"
+              >
+                <ChevronLeft class="size-5" aria-hidden="true" />
+              </button>
+              <button
+                v-if="viewableImages.length > 1"
+                class="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white transition hover:bg-black/70"
+                type="button"
+                :aria-label="t('project.nextImage')"
+                @click="showNextImage"
+              >
+                <ChevronRight class="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <section v-if="!project" class="container-shell py-32">
       <BaseCard>
         <h1 class="font-heading text-3xl font-bold text-[var(--color-text)]">
           {{ t('project.notFound') }}

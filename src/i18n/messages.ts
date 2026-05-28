@@ -108,6 +108,10 @@ export const messages = {
     project: {
       details: 'Destaques técnicos',
       images: 'Imagens do projeto',
+      openImage: 'Abrir imagem',
+      closeImage: 'Fechar imagem',
+      previousImage: 'Imagem anterior',
+      nextImage: 'Próxima imagem',
       imagePlaceholder: 'Prévia do projeto',
       stack: 'Stack',
       notFound: 'Projeto não encontrado.',
@@ -221,6 +225,10 @@ export const messages = {
     project: {
       details: 'Technical highlights',
       images: 'Project images',
+      openImage: 'Open image',
+      closeImage: 'Close image',
+      previousImage: 'Previous image',
+      nextImage: 'Next image',
       imagePlaceholder: 'Project preview',
       stack: 'Stack',
       notFound: 'Project not found.',
